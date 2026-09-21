@@ -1,0 +1,19 @@
+services:
+  db:
+    image: clickhouse/clickhouse-server:26.8
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    env_file:
+      - .env
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [ "CMD", "clickhouse-client", "--user", "${CLICKHOUSE_USER}", "--password", "${CLICKHOUSE_PASSWORD}", "--query", "SELECT count() FROM default.events" ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+volumes:
+  clickhouse-data:
