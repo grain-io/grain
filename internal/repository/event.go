@@ -13,6 +13,10 @@ type EventRepository struct {
 	ch clickhouse.Conn
 }
 
+func NewEventRepository(ch clickhouse.Conn) *EventRepository {
+	return &EventRepository{ch: ch}
+}
+
 func (r *EventRepository) Batch(ctx context.Context, events []*entity.Event) error {
 	const q = `INSERT INTO events`
 
@@ -28,7 +32,7 @@ func (r *EventRepository) Batch(ctx context.Context, events []*entity.Event) err
 	}(batch)
 
 	for _, event := range events {
-		err = batch.Append(event)
+		err = batch.AppendStruct(event)
 		if err != nil {
 			return err
 		}

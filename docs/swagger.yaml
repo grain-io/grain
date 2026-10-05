@@ -1,0 +1,171 @@
+basePath: /api/v1
+definitions:
+  entity.Event:
+    properties:
+      action:
+        type: string
+      app_build_number:
+        type: string
+      app_id:
+        type: string
+      app_version:
+        type: string
+      apple_idfa:
+        type: string
+      apple_idfv:
+        type: string
+      city:
+        type: string
+      country:
+        type: string
+      created_at:
+        type: string
+      data:
+        type: object
+      device_model:
+        type: string
+      device_type:
+        type: string
+      entity_id:
+        type: string
+      entity_type:
+        type: string
+      fallback_id:
+        type: string
+      flow_id:
+        type: string
+      google_aid:
+        type: string
+      huawei_oaid:
+        type: string
+      id:
+        type: string
+      ip:
+        type: string
+      ipv6:
+        type: string
+      mobile_operator:
+        type: string
+      os:
+        type: string
+      os_version:
+        type: string
+      platform:
+        type: string
+      referrer:
+        type: string
+      session_id:
+        type: string
+      user_agent:
+        type: string
+      user_id:
+        type: string
+      utm_campaign:
+        type: string
+      utm_content:
+        type: string
+      utm_medium:
+        type: string
+      utm_source:
+        type: string
+      utm_term:
+        type: string
+      windows_aid:
+        type: string
+    type: object
+  handler.BatchResponse:
+    properties:
+      count:
+        example: 2
+        type: integer
+      status:
+        example: accepted
+        type: string
+    type: object
+  handler.ErrorResponse:
+    properties:
+      error:
+        example: invalid request body
+        type: string
+    type: object
+  handler.SingleResponse:
+    properties:
+      id:
+        example: a59d9c24-5d51-4d1a-a035-7c15ea411fa2
+        type: string
+      status:
+        example: accepted
+        type: string
+    type: object
+host: localhost:3000
+info:
+  contact: {}
+  description: Функциональный сервис для сбора и анализа данных
+  title: Analytics API
+  version: "1.0"
+paths:
+  /event:
+    post:
+      consumes:
+      - application/json
+      description: Принимает одно аналитическое событие, обогащает его метаданными
+        (IP, Geo, User-Agent) и сохраняет в хранилище.
+      parameters:
+      - description: Данные события
+        in: body
+        name: event
+        required: true
+        schema:
+          $ref: '#/definitions/entity.Event'
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Событие успешно принято в обработку
+          schema:
+            $ref: '#/definitions/handler.SingleResponse'
+        "400":
+          description: Неверный формат запроса
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Внутренняя ошибка сервера при сохранении события
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Сбор одиночного события
+      tags:
+      - events
+  /events:
+    post:
+      consumes:
+      - application/json
+      description: Принимает массив аналитических событий, обогащает их метаданными
+        (IP, Geo, User-Agent) и сохраняет в хранилище.
+      parameters:
+      - description: Список событий
+        in: body
+        name: events
+        required: true
+        schema:
+          items:
+            $ref: '#/definitions/entity.Event'
+          type: array
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: События успешно приняты в обработку
+          schema:
+            $ref: '#/definitions/handler.BatchResponse'
+        "400":
+          description: Неверный формат запроса или пустой список
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Внутренняя ошибка сервера при сохранении событий
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Пакетный сбор событий
+      tags:
+      - events
+swagger: "2.0"
